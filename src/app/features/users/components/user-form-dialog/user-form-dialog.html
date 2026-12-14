@@ -1,0 +1,21 @@
+<p-dialog [(visible)]="visible" [modal]="true" [style]="{ width: '30rem' }"
+          [header]="isEdit() ? 'Modifier l’utilisateur' : 'Ajouter un utilisateur'">
+  <form [formGroup]="form" (ngSubmit)="submit()" id="user-form" class="user-form">
+    <label for="name">Nom complet</label>
+    <input pInputText id="name" formControlName="name" />
+    @if (form.controls.name.touched && form.controls.name.invalid) {
+      <p-message severity="error" size="small" variant="simple">Nom obligatoire (3 caractères minimum).</p-message>
+    }
+
+    <label for="email">Email</label>
+    <input pInputText id="email" type="email" formControlName="email" />
+    @if (form.controls.email.touched && form.controls.email.invalid) {
+      <p-message severity="error" size="small" variant="simple">Email obligatoire et valide.</p-message>
+    }
+  </form>
+
+  <ng-template #footer>
+    <p-button label="Annuler" severity="secondary" [text]="true" (onClick)="visible.set(false)" />
+    <p-button [label]="isEdit() ? 'Enregistrer' : 'Ajouter'" (onClick)="submit()" [loading]="saving()" />
+  </ng-template>
+</p-dialog>

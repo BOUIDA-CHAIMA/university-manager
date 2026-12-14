@@ -6,16 +6,26 @@ import { User } from '../../models/user';
 import { UserService } from '../../services/user.service';
 import { UserTable } from '../../components/user-table/user-table';
 import { SearchInput } from '../../../../shared/components/search-input/search-input';
+import { MessageService } from 'primeng/api';
+import { ToastModule } from 'primeng/toast';
+import { UserPayload } from '../../models/user';
+import { UserFormDialog } from '../../components/user-form-dialog/user-form-dialog';
 
 @Component({
   selector: 'app-user-list-page',
-  imports: [ButtonModule, MessageModule, UserTable, SearchInput],
+  imports: [ButtonModule, MessageModule, ToastModule, UserTable, SearchInput, UserFormDialog],
+  providers: [MessageService],
   templateUrl: './user-list-page.html',
   styleUrl: './user-list-page.scss',
 })
 export class UserListPage implements OnInit {
   private readonly userService = inject(UserService);
   private readonly router = inject(Router);
+  private readonly messageService = inject(MessageService);
+
+  protected readonly dialogVisible = signal(false);
+  protected readonly selectedUser = signal<User | null>(null);
+  protected readonly saving = signal(false);
 
   protected readonly users = signal<User[]>([]);
   protected readonly loading = signal(false);
@@ -57,9 +67,42 @@ export class UserListPage implements OnInit {
   protected onView(user: User): void {
     this.router.navigate(['/users', user.id]);
   }
+   protected onAdd(): void {
+    this.selectedUser.set(null);
+    this.dialogVisible.set(true);
+  }
 
   protected onEdit(user: User): void {
-    console.log('Modifier (étape 2.4) :', user);
+    this.selectedUser.set(user);
+    this.dialogVisible.set(true);
+  }
+
+   protected onSave(payload: UserPayload): void {
+    const current = this.selectedUser();
+    this.saving.set(true);
+
+    const request$ = current
+      ? this.userService.update(current.id, payload)
+      : this.userService.create(payload);
+
+    request$.subscribe({
+      next: saved => {
+        this.users.update(list =>
+          current ? list.map(u => (u.id === saved.id ? saved : u)) : [saved, ...list],
+        );
+        this.saving.set(false);
+        this.dialogVisible.set(false);
+        this.messageService.add({
+          severity: 'success',
+          summary: current ? 'Utilisateur modifié' : 'Utilisateur ajouté',
+          detail: saved.name,
+        });
+      },
+      error: (err: Error) => {
+        this.saving.set(false);
+        this.messageService.add({ severity: 'error', summary: 'Erreur', detail: err.message });
+      },
+    });
   }
 
   protected onDelete(user: User): void {

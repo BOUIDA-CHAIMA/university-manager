@@ -26,4 +26,12 @@ export class UserService {
     this.users = this.users.map(u => (u.id === id ? updated : u));
     return of(updated).pipe(delay(500));
   }
+
+    delete(id: number): Observable<void> {
+    if (!this.users.some(u => u.id === id)) {
+      return throwError(() => new Error(`Utilisateur ${id} introuvable.`));
+    }
+    this.users = this.users.filter(u => u.id !== id);
+    return of(undefined).pipe(delay(400));
+  }
 }

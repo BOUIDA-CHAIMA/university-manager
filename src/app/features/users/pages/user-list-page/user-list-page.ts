@@ -6,15 +6,16 @@ import { User } from '../../models/user';
 import { UserService } from '../../services/user.service';
 import { UserTable } from '../../components/user-table/user-table';
 import { SearchInput } from '../../../../shared/components/search-input/search-input';
-import { MessageService } from 'primeng/api';
 import { ToastModule } from 'primeng/toast';
 import { UserPayload } from '../../models/user';
 import { UserFormDialog } from '../../components/user-form-dialog/user-form-dialog';
+import { ConfirmationService, MessageService } from 'primeng/api';
+import { ConfirmDialogModule } from 'primeng/confirmdialog';
 
 @Component({
   selector: 'app-user-list-page',
-  imports: [ButtonModule, MessageModule, ToastModule, UserTable, SearchInput, UserFormDialog],
-  providers: [MessageService],
+  imports: [ButtonModule, MessageModule, ToastModule, ConfirmDialogModule, UserTable, SearchInput, UserFormDialog],
+  providers: [MessageService, ConfirmationService],
   templateUrl: './user-list-page.html',
   styleUrl: './user-list-page.scss',
 })
@@ -22,7 +23,7 @@ export class UserListPage implements OnInit {
   private readonly userService = inject(UserService);
   private readonly router = inject(Router);
   private readonly messageService = inject(MessageService);
-
+  private readonly confirmationService = inject(ConfirmationService);
   protected readonly dialogVisible = signal(false);
   protected readonly selectedUser = signal<User | null>(null);
   protected readonly saving = signal(false);
@@ -105,7 +106,27 @@ export class UserListPage implements OnInit {
     });
   }
 
-  protected onDelete(user: User): void {
-    console.log('Supprimer (étape 2.5) :', user);
+    protected onDelete(user: User): void {
+    this.confirmationService.confirm({
+      header: 'Supprimer l’utilisateur',
+      message: `Voulez-vous vraiment supprimer ${user.name} ? Cette action est définitive.`,
+      icon: 'pi pi-exclamation-triangle',
+      acceptLabel: 'Supprimer',
+      rejectLabel: 'Annuler',
+      acceptButtonProps: { severity: 'danger' },
+      rejectButtonProps: { severity: 'secondary', text: true },
+      accept: () => this.deleteUser(user),
+    });
+  }
+
+  private deleteUser(user: User): void {
+    this.userService.delete(user.id).subscribe({
+      next: () => {
+        this.users.update(list => list.filter(u => u.id !== user.id));
+        this.messageService.add({ severity: 'success', summary: 'Utilisateur supprimé', detail: user.name });
+      },
+      error: (err: Error) =>
+        this.messageService.add({ severity: 'error', summary: 'Erreur', detail: err.message }),
+    });
   }
 }

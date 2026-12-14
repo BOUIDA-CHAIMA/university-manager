@@ -1,1 +1,37 @@
 /* You can add global styles to this file, and also import other style files */
+:root {
+  --um-sidebar-width: 260px;
+  --um-sidebar-collapsed-width: 76px;
+  --um-navbar-height: 64px;
+  --um-bg: #f5f7fb;
+  --um-sidebar-bg: #1e1b4b;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  background: var(--um-bg);
+  color: #1f2937;
+}
+
+.um-drawer.p-drawer { width: var(--um-sidebar-width); }
+.um-drawer .p-drawer-header { display: none; }
+.um-drawer .p-drawer-content { padding: 0; }
+
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  h1 { margin: 0; font-size: 1.5rem; color: #111827; }
+  p { margin: 0.25rem 0 0; color: #6b7280; }
+}
+.card {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 0.75rem;
+  padding: 1rem;
+}
+.page-error { margin-bottom: 1rem; }
+.empty { text-align: center; color: #6b7280; padding: 2rem; }

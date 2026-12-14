@@ -1,0 +1,17 @@
+<div class="layout">
+  <!-- Sidebar fixe (grand écran) -->
+  <app-sidebar class="layout__sidebar"
+               [items]="navItems" [collapsed]="collapsed()" (toggle)="toggleSidebar()" />
+
+  <!-- Sidebar dans un drawer (mobile) -->
+  <p-drawer [(visible)]="mobileMenuOpen" position="left" [closable]="false" styleClass="um-drawer">
+    <app-sidebar [items]="navItems" (itemSelected)="closeMobileMenu()" (toggle)="closeMobileMenu()" />
+  </p-drawer>
+
+  <div class="layout__main">
+    <app-navbar [user]="currentUser" [notificationCount]="notificationCount()"(menuToggle)="openMobileMenu()" (logout)="onLogout()" />
+    <main class="layout__content">
+      <router-outlet />
+    </main>
+  </div>
+</div>

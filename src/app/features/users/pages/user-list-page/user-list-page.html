@@ -1,0 +1,26 @@
+<div class="page-header">
+  <div>
+    <h1>Utilisateurs</h1>
+    <p>{{ users().length }} comptes enregistrés</p>
+  </div>
+  <p-button label="Ajouter" icon="pi pi-plus" [disabled]="true" />
+</div>
+
+@if (error()) {
+  <p-message severity="error" styleClass="page-error">
+    {{ error() }}
+    <p-button label="Réessayer" icon="pi pi-refresh" size="small" [text]="true" (onClick)="loadUsers()" />
+  </p-message>
+}
+
+<div class="card">
+  <div class="toolbar">
+    <app-search-input placeholder="Rechercher par nom ou email…" (search)="onSearch($event)" />
+    @if (searchTerm()) {
+      <span class="result-count">{{ filteredUsers().length }} résultat(s)</span>
+    }
+  </div>
+
+  <app-user-table [users]="filteredUsers()" [loading]="loading()"
+                  (view)="onView($event)" (edit)="onEdit($event)" (delete)="onDelete($event)" />
+</div>

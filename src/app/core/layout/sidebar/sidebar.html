@@ -1,0 +1,32 @@
+<aside class="sidebar" [class.sidebar--collapsed]="collapsed()">
+  <div class="sidebar__brand">
+    <i class="pi pi-graduation-cap"></i>
+    @if (!collapsed()) {
+      <span>University <strong>Manager</strong></span>
+    }
+  </div>
+  
+  <nav class="sidebar__nav">
+  @for (item of items(); track item.route) {
+  <a class="sidebar__link"
+     [routerLink]="item.route"
+     routerLinkActive="sidebar__link--active"
+     [pTooltip]="collapsed() ? item.label : ''"
+     tooltipPosition="right"
+     (click)="itemSelected.emit(item)">
+    <i [class]="item.icon"></i>
+    @if (!collapsed()) {
+      <span>{{ item.label }}</span>
+    }
+  </a>
+}
+   
+    
+  </nav>
+
+  <button type="button" class="sidebar__toggle" (click)="toggle.emit()"
+          [attr.aria-label]="collapsed() ? 'Déplier le menu' : 'Replier le menu'">
+    <i class="pi" [class.pi-angle-double-left]="!collapsed()"
+                  [class.pi-angle-double-right]="collapsed()"></i>
+  </button>
+</aside>

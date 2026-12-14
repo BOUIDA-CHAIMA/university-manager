@@ -1,0 +1,26 @@
+<header class="navbar">
+  <p-button class="navbar__burger" icon="pi pi-bars" [text]="true" [rounded]="true"
+            severity="secondary" ariaLabel="Ouvrir le menu" (onClick)="menuToggle.emit()" />
+
+  <div class="navbar__spacer"></div>
+
+  @if (notificationCount() > 0) {
+    <p-overlaybadge [value]="notificationCount()" severity="danger">
+      <p-button icon="pi pi-bell" [text]="true" [rounded]="true" severity="secondary"
+                ariaLabel="Notifications" />
+    </p-overlaybadge>
+  } @else {
+    <p-button icon="pi pi-bell" [text]="true" [rounded]="true" severity="secondary"
+              ariaLabel="Notifications" />
+  }
+
+  <button type="button" class="navbar__profile" (click)="profileMenu.toggle($event)">
+    <p-avatar [label]="user().name | initials" shape="circle" />
+    <span class="navbar__identity">
+      <strong>{{ user().name }}</strong>
+      <small>{{ user().email }}</small>
+    </span>
+    <i class="pi pi-angle-down"></i>
+  </button>
+  <p-menu #profileMenu [model]="profileItems" [popup]="true" appendTo="body" />
+</header>

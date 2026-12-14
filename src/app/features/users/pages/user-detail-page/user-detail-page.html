@@ -1,1 +1,16 @@
-<p>Utilisateur n° {{ id() }}</p>
+<p-button label="Retour à la liste" icon="pi pi-arrow-left" [text]="true" (onClick)="goBack()" />
+
+@if (loading()) {
+  <div class="card state"><i class="pi pi-spin pi-spinner"></i> Chargement…</div>
+} @else if (error()) {
+  <p-message severity="error" styleClass="state">{{ error() }}</p-message>
+} @else if (user(); as u) {
+  <div class="card profile">
+    <p-avatar [label]="u.name | initials" shape="circle" size="xlarge" />
+    <div class="profile__info">
+      <h1>{{ u.name }}</h1>
+      <p><i class="pi pi-envelope"></i> {{ u.email }}</p>
+      <small>Identifiant : {{ u.id }}</small>
+    </div>
+  </div>
+}

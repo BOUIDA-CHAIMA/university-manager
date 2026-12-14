@@ -11,6 +11,12 @@ export class UserService {
   getAll(): Observable<User[]> {
     return of([...this.users]).pipe(delay(800));
   }
+  getById(id: number): Observable<User> {
+    const user = this.users.find(u => u.id === id);
+    return user
+      ? of(user).pipe(delay(400))
+      : throwError(() => new Error(`Utilisateur ${id} introuvable.`));
+  }
 
   create(payload: UserPayload): Observable<User> {
     const created: User = { id: this.nextId++, ...payload };

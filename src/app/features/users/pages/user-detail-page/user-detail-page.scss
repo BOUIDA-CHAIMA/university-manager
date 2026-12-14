@@ -1,0 +1,12 @@
+.state { margin-top: 1rem; }
+.profile {
+  margin-top: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+.profile__info {
+  h1 { margin: 0; font-size: 1.4rem; }
+  p { margin: 0.4rem 0; color: #4b5563; display: flex; align-items: center; gap: 0.5rem; }
+  small { color: #6b7280; }
+}

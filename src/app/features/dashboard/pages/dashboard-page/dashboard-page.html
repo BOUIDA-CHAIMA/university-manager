@@ -1,1 +1,37 @@
-<p>dashboard-page works!</p>
+<div class="page-header">
+  <div>
+    <h1>Tableau de bord</h1>
+    <p>Vue d'ensemble de l'université</p>
+  </div>
+</div>
+
+@if (loading()) {
+  <div class="card"><i class="pi pi-spin pi-spinner"></i> Chargement…</div>
+} @else if (error()) {
+  <p-message severity="error">{{ error() }}</p-message>
+} @else {
+  <div class="stats">
+    @for (stat of stats(); track stat.label) {
+      <div class="card stat">
+        <i [class]="stat.icon"></i>
+        <div>
+          <strong>{{ stat.value }}</strong>
+          <span>{{ stat.label }}</span>
+        </div>
+      </div>
+    }
+  </div>
+
+  <div class="card">
+    <h2>Derniers utilisateurs</h2>
+    @for (user of latestUsers(); track user.id) {
+      <a class="latest" [routerLink]="['/users', user.id]">
+        <p-avatar [label]="user.name | initials" shape="circle" />
+        <span>{{ user.name }}</span>
+        <small>{{ user.email }}</small>
+      </a>
+    } @empty {
+      <p class="empty">Aucun utilisateur pour le moment.</p>
+    }
+  </div>
+}

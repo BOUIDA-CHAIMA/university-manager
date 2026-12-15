@@ -1,1 +1,54 @@
-<p>group-list-page works!</p>
+<div class="page-header">
+  <div>
+    <h1>Groupes</h1>
+    <p>{{ groups().length }} groupes</p>
+  </div>
+  <p-button label="Ajouter" icon="pi pi-plus" [disabled]="true" />
+</div>
+
+@if (error()) {
+  <p-message severity="error" styleClass="page-error">
+    {{ error() }}
+    <p-button label="Réessayer" icon="pi pi-refresh" size="small" [text]="true" (onClick)="loadGroups()" />
+  </p-message>
+}
+
+<div class="card">
+  <div class="toolbar">
+    <app-search-input placeholder="Rechercher un groupe…" (search)="searchTerm.set($event)" />
+    @if (searchTerm()) {
+      <span class="result-count">{{ filteredGroups().length }} résultat(s)</span>
+    }
+  </div>
+
+  <p-table [value]="filteredGroups()" [loading]="loading()" dataKey="id"
+           [paginator]="true" [rows]="5" [rowHover]="true">
+    <ng-template #header>
+      <tr>
+        <th pSortableColumn="name">Nom <p-sortIcon field="name" /></th>
+        <th>Description</th>
+        <th style="width: 9rem">Membres</th>
+        <th style="width: 8rem; text-align: right">Actions</th>
+      </tr>
+    </ng-template>
+
+    <ng-template #body let-group>
+      <tr>
+        <td><strong>{{ group.name }}</strong></td>
+        <td class="muted">{{ group.description }}</td>
+        <td>
+          <p-tag [value]="group.memberIds.length + ' membre(s)'"
+                 [severity]="group.memberIds.length ? 'info' : 'secondary'" />
+        </td>
+        <td class="actions">
+          <p-button icon="pi pi-pencil" [text]="true" [rounded]="true" severity="info" [disabled]="true" />
+          <p-button icon="pi pi-trash" [text]="true" [rounded]="true" severity="danger" [disabled]="true" />
+        </td>
+      </tr>
+    </ng-template>
+
+    <ng-template #emptymessage>
+      <tr><td colspan="4" class="empty">Aucun groupe trouvé.</td></tr>
+    </ng-template>
+  </p-table>
+</div>

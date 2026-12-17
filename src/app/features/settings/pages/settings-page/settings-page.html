@@ -1,0 +1,55 @@
+<p-toast />
+
+<div class="page-header">
+  <div>
+    <h1>Paramètres</h1>
+    <p>Ton profil et ton mot de passe</p>
+  </div>
+</div>
+
+<div class="settings">
+  <div class="card">
+    <h2><i class="pi pi-user"></i> Mon profil</h2>
+    <form [formGroup]="profileForm" (ngSubmit)="saveProfile()" class="form">
+      <label for="profile-name">Nom</label>
+      <input pInputText id="profile-name" formControlName="name" />
+      @if (profileForm.controls.name.touched && profileForm.controls.name.invalid) {
+        <p-message severity="error" size="small" variant="simple">Nom obligatoire (3 caractères minimum).</p-message>
+      }
+
+      <label for="profile-email">Email</label>
+      <input pInputText id="profile-email" type="email" formControlName="email" />
+      @if (profileForm.controls.email.touched && profileForm.controls.email.invalid) {
+        <p-message severity="error" size="small" variant="simple">Email valide obligatoire.</p-message>
+      }
+
+      <p-button type="submit" label="Enregistrer" icon="pi pi-check" [loading]="savingProfile()" />
+    </form>
+  </div>
+
+  <div class="card">
+    <h2><i class="pi pi-lock"></i> Mot de passe</h2>
+    <form [formGroup]="passwordForm" (ngSubmit)="savePassword()" class="form">
+      <label for="pwd-current">Mot de passe actuel</label>
+      <p-password inputId="pwd-current" formControlName="currentPassword" [feedback]="false"
+                  [toggleMask]="true" styleClass="w-full" inputStyleClass="w-full" />
+
+      <label for="pwd-new">Nouveau mot de passe</label>
+      <p-password inputId="pwd-new" formControlName="newPassword" [toggleMask]="true"
+                  styleClass="w-full" inputStyleClass="w-full"
+                  promptLabel="Choisis un mot de passe" weakLabel="Faible" mediumLabel="Moyen" strongLabel="Fort" />
+      @if (passwordForm.controls.newPassword.touched && passwordForm.controls.newPassword.invalid) {
+        <p-message severity="error" size="small" variant="simple">6 caractères minimum.</p-message>
+      }
+
+      <label for="pwd-confirm">Confirmer le nouveau mot de passe</label>
+      <p-password inputId="pwd-confirm" formControlName="confirm" [feedback]="false"
+                  [toggleMask]="true" styleClass="w-full" inputStyleClass="w-full" />
+      @if (passwordForm.controls.confirm.touched && passwordForm.hasError('mismatch')) {
+        <p-message severity="error" size="small" variant="simple">Les deux mots de passe ne sont pas identiques.</p-message>
+      }
+
+      <p-button type="submit" label="Changer le mot de passe" icon="pi pi-lock" [loading]="savingPassword()" />
+    </form>
+  </div>
+</div>

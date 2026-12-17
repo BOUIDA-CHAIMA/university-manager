@@ -6,38 +6,65 @@ import { environment } from '../../../environments/environment';
 import { ApiResponse } from '../models/api-response';
 import { CurrentUser } from '../models/current-user';
 
-const STORAGE_KEY = 'um_current_user';
+/** Ce que l'on garde dans le localStorage : le token JWT + l'utilisateur. */
+interface Session {
+  token: string;
+  user: CurrentUser;
+}
+
+/** Réponse de POST /users/login */
+interface LoginResponse {
+  token: string;
+  user: CurrentUser;
+}
+
+const STORAGE_KEY = 'um_session';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly http = inject(HttpClient);
   private readonly router = inject(Router);
 
-  /** Utilisateur connecté (null = personne). Relu depuis localStorage au démarrage. */
-  private readonly _user = signal<CurrentUser | null>(this.readStorage());
-  readonly user = this._user.asReadonly();
-  readonly isLoggedIn = computed(() => this._user() !== null);
+  /** Session courante (null = personne). Relue depuis localStorage au démarrage. */
+  private readonly session = signal<Session | null>(this.readStorage());
+
+  readonly user = computed(() => this.session()?.user ?? null);
+  readonly token = computed(() => this.session()?.token ?? null);
+  readonly isLoggedIn = computed(() => this.session() !== null);
 
   login(email: string, password: string): Observable<CurrentUser> {
     return this.http
-      .post<ApiResponse<CurrentUser>>(`${environment.apiUrl}/users/login`, { email, password })
+      .post<ApiResponse<LoginResponse>>(`${environment.apiUrl}/users/login`, { email, password })
       .pipe(
-        map(res => ({ id: res.data.id, name: res.data.name, email: res.data.email })),
-        tap(user => {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(user));
-          this._user.set(user);
-        }),
+        map(res => ({
+          token: res.data.token,
+          user: { id: res.data.user.id, name: res.data.user.name, email: res.data.user.email },
+        })),
+        tap(session => this.save(session)),
+        map(session => session.user),
       );
+  }
+
+  /** Après une modification du profil : met à jour le nom/email affichés (le token reste le même). */
+  updateUser(user: CurrentUser): void {
+    const current = this.session();
+    if (current) this.save({ ...current, user });
   }
 
   logout(): void {
     localStorage.removeItem(STORAGE_KEY);
-    this._user.set(null);
+    this.session.set(null);
     this.router.navigate(['/login']);
   }
 
-  private readStorage(): CurrentUser | null {
+  private save(session: Session): void {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(session));
+    this.session.set(session);
+  }
+
+  private readStorage(): Session | null {
+    localStorage.removeItem('um_current_user'); // ancienne clé (avant le JWT)
     const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? (JSON.parse(raw) as CurrentUser) : null;
+    return raw ? (JSON.parse(raw) as Session) : null;
   }
 }

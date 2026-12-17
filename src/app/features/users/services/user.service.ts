@@ -4,6 +4,7 @@ import { Observable, map } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { ApiResponse } from '../../../core/models/api-response';
 import { User, UserPayload } from '../models/user';
+import { GroupDto } from '../../groups/models/group';
 
 /** Forme exacte d'un user renvoyé par Spring (avec ses groupes). */
 export interface UserDto {
@@ -45,6 +46,18 @@ export class UserService {
         return toUser(dto);
       }),
     );
+  }
+
+  /** Groupes d'un utilisateur : GET /users/{id}/groupes */
+  getGroups(id: number): Observable<GroupDto[]> {
+    return this.http.get<GroupDto[]>(`${this.url}/${id}/groupes`);
+  }
+
+  /** Changer son propre mot de passe : PUT /users/{id}/password */
+  changePassword(id: number, currentPassword: string, newPassword: string): Observable<void> {
+    return this.http
+      .put<ApiResponse<null>>(`${this.url}/${id}/password`, { currentPassword, newPassword })
+      .pipe(map(() => undefined));
   }
 
   delete(id: number): Observable<void> {

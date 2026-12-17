@@ -1,0 +1,20 @@
+.settings {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+  gap: 1rem;
+  align-items: start;
+
+  h2 { margin: 0 0 1rem; font-size: 1.1rem; display: flex; align-items: center; gap: 0.5rem; }
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+
+  label { font-weight: 600; margin-top: 0.5rem; }
+  input { width: 100%; }
+  p-button { margin-top: 1rem; align-self: flex-start; }
+}
+
+:host ::ng-deep .w-full { width: 100%; }

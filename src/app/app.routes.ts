@@ -24,6 +24,12 @@ export const routes: Routes = [
       { path: 'groups', loadChildren: () => import('./features/groups/groups.routes').then(m => m.GROUPS_ROUTES) },
       { path: 'logs',   loadChildren: () => import('./features/logs/logs.routes').then(m => m.LOGS_ROUTES) },
       {
+        path: 'settings',
+        title: 'Paramètres',
+        loadComponent: () =>
+          import('./features/settings/pages/settings-page/settings-page').then(m => m.SettingsPage),
+      },
+      {
         path: '**',
         title: 'Page introuvable',
         loadComponent: () => import('./shared/components/not-found/not-found').then(m => m.NotFound),

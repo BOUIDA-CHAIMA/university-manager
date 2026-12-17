@@ -12,19 +12,12 @@ export class LogService {
   private readonly url = `${environment.apiUrl}/logs`;
 
   getAll(): Observable<Log[]> {
-    return this.http.get<LogDto[]>(`${this.url}/`).pipe(
-      map(list =>
-        list
-          .map(dto => ({
-            id: dto.id,
-            date: dto.date,
-            content: dto.content,
-            userId: dto.user?.id ?? null,
-            userName: dto.user?.name ?? 'Inconnu',
-          }))
-          .sort((a, b) => b.id - a.id), // plus récent en premier
-      ),
-    );
+    return this.http.get<LogDto[]>(`${this.url}/`).pipe(map(toLogs));
+  }
+
+  /** Historique d'un seul utilisateur : GET /logs/user/{id} */
+  getByUser(userId: number): Observable<Log[]> {
+    return this.http.get<LogDto[]>(`${this.url}/user/${userId}`).pipe(map(toLogs));
   }
 
   /**
@@ -36,4 +29,17 @@ export class LogService {
     if (!user) return;
     this.http.post(`${this.url}/${user.id}`, { content }).subscribe({ error: () => {} });
   }
+}
+
+/** DTO Spring → modèle Angular, du plus récent au plus ancien. */
+function toLogs(list: LogDto[]): Log[] {
+  return list
+    .map(dto => ({
+      id: dto.id,
+      date: dto.date,
+      content: dto.content,
+      userId: dto.user?.id ?? null,
+      userName: dto.user?.name ?? 'Inconnu',
+    }))
+    .sort((a, b) => b.id - a.id);
 }

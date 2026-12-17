@@ -1,15 +1,27 @@
 import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
+import { inject } from '@angular/core';
 import { catchError, throwError } from 'rxjs';
+import { AuthService } from '../auth/auth.service';
 
 /**
  * Intercepteur global : chaque réponse HTTP en erreur passe ici.
  * On transforme l'erreur technique (HttpErrorResponse) en une Error
  * avec un message lisible en français. Les pages n'ont plus qu'à afficher err.message.
  */
-export const errorInterceptor: HttpInterceptorFn = (req, next) =>
-  next(req).pipe(
-    catchError((err: HttpErrorResponse) => throwError(() => new Error(toMessage(err)))),
+export const errorInterceptor: HttpInterceptorFn = (req, next) => {
+  const auth = inject(AuthService);
+  return next(req).pipe(
+    catchError((err: HttpErrorResponse) => {
+      // 401 sur une page protégée = token absent ou expiré → déconnexion automatique.
+      // (Sauf sur /users/login, où 401 veut juste dire "mauvais mot de passe".)
+      if (err.status === 401 && !req.url.endsWith('/users/login')) {
+        auth.logout();
+        return throwError(() => new Error('Session expirée : reconnecte-toi.'));
+      }
+      return throwError(() => new Error(toMessage(err)));
+    }),
   );
+};
 
 function toMessage(err: HttpErrorResponse): string {
   if (err.status === 0) {
@@ -22,6 +34,7 @@ function toMessage(err: HttpErrorResponse): string {
   if (body?.message) return body.message;
   if (body?.detail) return body.detail;
   if (err.status === 404) return 'Élément introuvable.';
-  if (err.status === 401) return 'Accès refusé.';
+  if (err.status === 401) return 'Email ou mot de passe incorrect.';
+  if (err.status === 403) return 'Action non autorisée.';
   return `Erreur serveur (${err.status}).`;
 }

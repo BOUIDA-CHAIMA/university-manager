@@ -13,4 +13,31 @@
       <small>Identifiant : {{ u.id }}</small>
     </div>
   </div>
+
+  <div class="details">
+    <div class="card">
+      <h2><i class="pi pi-sitemap"></i> Groupes ({{ groups().length }})</h2>
+      <div class="tags">
+        @for (group of groups(); track group.id) {
+          <p-tag [value]="group.libelle" severity="info" />
+        } @empty {
+          <p class="empty">Membre d'aucun groupe.</p>
+        }
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><i class="pi pi-history"></i> Historique ({{ logs().length }})</h2>
+      <ul class="timeline">
+        @for (log of logs().slice(0, 10); track log.id) {
+          <li>
+            <span class="timeline__date">{{ log.date | date: 'dd/MM/yyyy HH:mm' }}</span>
+            <span>{{ log.content }}</span>
+          </li>
+        } @empty {
+          <p class="empty">Aucune action enregistrée.</p>
+        }
+      </ul>
+    </div>
+  </div>
 }

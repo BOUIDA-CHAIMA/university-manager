@@ -22,7 +22,7 @@ export class Navbar {
 
 
   protected readonly profileItems: MenuItem[] = [
-    { label: 'Mon profil', icon: 'pi pi-user' },
+    { label: 'Mon profil', icon: 'pi pi-user', routerLink: '/settings' },
     { label: 'Paramètres', icon: 'pi pi-cog', routerLink: '/settings' },
     { separator: true },
     { label: 'Déconnexion', icon: 'pi pi-sign-out', command: () => this.logout.emit() },

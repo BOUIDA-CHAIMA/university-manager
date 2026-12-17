@@ -1,0 +1,30 @@
+<div class="login">
+  <div class="login__card">
+    <div class="login__brand">
+      <i class="pi pi-building-columns"></i>
+      <h1>University Manager</h1>
+      <p>Connecte-toi pour accéder à l'espace d'administration</p>
+    </div>
+
+    @if (error()) {
+      <p-message severity="error" styleClass="login__error">{{ error() }}</p-message>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="submit()" class="login__form">
+      <label for="login-email">Email</label>
+      <input pInputText id="login-email" type="email" formControlName="email" placeholder="amine@test.com" />
+      @if (form.controls.email.touched && form.controls.email.invalid) {
+        <p-message severity="error" size="small" variant="simple">Email valide obligatoire.</p-message>
+      }
+
+      <label for="login-password">Mot de passe</label>
+      <p-password inputId="login-password" formControlName="password" [feedback]="false"
+                  [toggleMask]="true" styleClass="w-full" inputStyleClass="w-full" />
+      @if (form.controls.password.touched && form.controls.password.invalid) {
+        <p-message severity="error" size="small" variant="simple">Mot de passe obligatoire.</p-message>
+      }
+
+      <p-button type="submit" label="Se connecter" icon="pi pi-sign-in" [loading]="loading()" styleClass="w-full" />
+    </form>
+  </div>
+</div>

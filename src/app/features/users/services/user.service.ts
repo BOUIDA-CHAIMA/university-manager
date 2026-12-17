@@ -1,43 +1,58 @@
-import { Injectable } from '@angular/core';
-import { Observable, delay, of, throwError } from 'rxjs';
+import { Injectable, inject } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable, map } from 'rxjs';
+import { environment } from '../../../../environments/environment';
+import { ApiResponse } from '../../../core/models/api-response';
 import { User, UserPayload } from '../models/user';
-import { MOCK_USERS } from './users.mock';
+
+/** Forme exacte d'un user renvoyé par Spring (avec ses groupes). */
+export interface UserDto {
+  id: number;
+  name: string;
+  email: string;
+  groupes?: { id: number }[];
+}
 
 @Injectable({ providedIn: 'root' })
 export class UserService {
-  private users: User[] = [...MOCK_USERS];
-  private nextId = Math.max(...MOCK_USERS.map(u => u.id)) + 1;
+  private readonly http = inject(HttpClient);
+  private readonly url = `${environment.apiUrl}/users`;
+
+  /** Liste brute (avec les groupes) : utile au GroupService pour calculer les membres. */
+  getAllRaw(): Observable<UserDto[]> {
+    return this.http.get<UserDto[]>(`${this.url}/`);
+  }
 
   getAll(): Observable<User[]> {
-    return of([...this.users]).pipe(delay(800));
+    return this.getAllRaw().pipe(map(list => list.map(toUser)));
   }
+
   getById(id: number): Observable<User> {
-    const user = this.users.find(u => u.id === id);
-    return user
-      ? of(user).pipe(delay(400))
-      : throwError(() => new Error(`Utilisateur ${id} introuvable.`));
+    return this.http.get<UserDto>(`${this.url}/${id}`).pipe(map(toUser));
   }
 
   create(payload: UserPayload): Observable<User> {
-    const created: User = { id: this.nextId++, ...payload };
-    this.users = [...this.users, created];
-    return of(created).pipe(delay(500));
+    // POST renvoie { status, message, data: user } → on garde data
+    return this.http
+      .post<ApiResponse<UserDto>>(`${this.url}/`, payload)
+      .pipe(map(res => toUser(res.data)));
   }
 
   update(id: number, payload: UserPayload): Observable<User> {
-    if (!this.users.some(u => u.id === id)) {
-      return throwError(() => new Error(`Utilisateur ${id} introuvable.`));
-    }
-    const updated: User = { id, ...payload };
-    this.users = this.users.map(u => (u.id === id ? updated : u));
-    return of(updated).pipe(delay(500));
+    return this.http.put<UserDto | null>(`${this.url}/${id}`, payload).pipe(
+      map(dto => {
+        if (!dto) throw new Error(`Utilisateur ${id} introuvable.`);
+        return toUser(dto);
+      }),
+    );
   }
 
-    delete(id: number): Observable<void> {
-    if (!this.users.some(u => u.id === id)) {
-      return throwError(() => new Error(`Utilisateur ${id} introuvable.`));
-    }
-    this.users = this.users.filter(u => u.id !== id);
-    return of(undefined).pipe(delay(400));
+  delete(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.url}/${id}`);
   }
+}
+
+/** DTO Spring → modèle Angular (on ne garde que ce que l'écran utilise). */
+function toUser(dto: UserDto): User {
+  return { id: dto.id, name: dto.name, email: dto.email };
 }

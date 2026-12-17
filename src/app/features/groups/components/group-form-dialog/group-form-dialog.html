@@ -1,0 +1,31 @@
+<p-dialog [(visible)]="visible" [modal]="true" [style]="{ width: '34rem' }" [breakpoints]="{ '640px': '95vw' }"
+          [header]="isEdit() ? 'Modifier le groupe' : 'Ajouter un groupe'">
+  <form [formGroup]="form" (ngSubmit)="submit()" class="group-form">
+    <label for="group-name">Nom du groupe</label>
+    <input pInputText id="group-name" formControlName="name" />
+    @if (form.controls.name.touched && form.controls.name.invalid) {
+      <p-message severity="error" size="small" variant="simple">Nom obligatoire (2 caractères minimum).</p-message>
+    }
+
+    <label for="group-capacity">Capacité (nombre maximum de membres)</label>
+    <p-inputnumber inputId="group-capacity" formControlName="capacity" [min]="1" [showButtons]="true" styleClass="w-full" />
+    @if (form.controls.capacity.touched && form.controls.capacity.invalid) {
+      <p-message severity="error" size="small" variant="simple">Capacité obligatoire (au moins 1).</p-message>
+    }
+
+    <label for="group-description">Description</label>
+    <textarea pTextarea id="group-description" formControlName="description" rows="3"></textarea>
+
+    <label for="group-members">Membres</label>
+    <p-multiselect inputId="group-members" formControlName="memberIds" [options]="users()"
+                   optionLabel="name" optionValue="id" display="chip" [filter]="true"
+                   filterPlaceholder="Rechercher un utilisateur" placeholder="Choisir des membres"
+                   appendTo="body" styleClass="w-full" />
+  </form>
+
+  <ng-template #footer>
+    <p-button label="Annuler" severity="secondary" [text]="true" (onClick)="visible.set(false)" />
+    <p-button [label]="isEdit() ? 'Enregistrer' : 'Ajouter'" icon="pi pi-check"
+              (onClick)="submit()" [loading]="saving()" />
+  </ng-template>
+</p-dialog>

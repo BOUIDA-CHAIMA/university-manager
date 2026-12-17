@@ -1,8 +1,8 @@
-import { Component, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { Sidebar } from '../sidebar/sidebar';
 import { NavItem } from '../models/nav-item';
-import { CurrentUser } from '../../models/current-user';
+import { AuthService } from '../../auth/auth.service';
 import { DrawerModule } from 'primeng/drawer'
 import { Navbar } from '../navbar/navbar';
 @Component({
@@ -29,11 +29,9 @@ export class MainLayout {
   protected readonly mobileMenuOpen = signal(false);
   protected readonly notificationCount = signal(12);
 
-  // Mock : sera remplacé par l'utilisateur authentifié en Phase 7
-  protected readonly currentUser: CurrentUser = {
-    name: 'Ben Salem Ahmed',
-    email: 'chaima@university.tn',
-  };
+  // Utilisateur réellement connecté (vient de AuthService, plus de mock)
+  private readonly auth = inject(AuthService);
+  protected readonly currentUser = this.auth.user;
 
   protected openMobileMenu(): void {
     this.mobileMenuOpen.set(true);
@@ -44,6 +42,6 @@ export class MainLayout {
   }
 
   protected onLogout(): void {
-    console.log('Déconnexion : à implémenter en Phase 7');
+    this.auth.logout();
   }
 }

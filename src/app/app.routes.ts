@@ -1,10 +1,17 @@
 import { Routes } from '@angular/router';
 import { MainLayout } from './core/layout/main-layout/main-layout';
+import { authGuard } from './core/auth/auth.guard';
 
 export const routes: Routes = [
   {
+    path: 'login',
+    title: 'Connexion',
+    loadComponent: () => import('./features/auth/pages/login-page/login-page').then(m => m.LoginPage),
+  },
+  {
     path: '',
     component: MainLayout,
+    canActivate: [authGuard], // tout l'espace admin est protégé
     children: [
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
       {

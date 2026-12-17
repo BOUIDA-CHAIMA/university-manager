@@ -1,0 +1,37 @@
+.login {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: linear-gradient(135deg, var(--p-primary-50), var(--p-surface-100));
+}
+
+.login__card {
+  width: 100%;
+  max-width: 24rem;
+  padding: 2rem;
+  border-radius: 1rem;
+  background: var(--p-surface-0);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 8%);
+}
+
+.login__brand {
+  text-align: center;
+  margin-bottom: 1.5rem;
+
+  i { font-size: 2.5rem; color: var(--p-primary-500); }
+  h1 { margin: 0.5rem 0 0.25rem; font-size: 1.4rem; }
+  p { margin: 0; color: var(--p-text-muted-color); font-size: 0.9rem; }
+}
+
+.login__form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+
+  label { font-weight: 600; margin-top: 0.5rem; }
+  p-button { margin-top: 1rem; }
+}
+
+:host ::ng-deep .login__error { margin-bottom: 1rem; }
+:host ::ng-deep .w-full { width: 100%; }

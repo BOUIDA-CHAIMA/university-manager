@@ -1,15 +1,18 @@
+<p-toast />
+<p-confirmdialog />
+
 <div class="page-header">
   <div>
     <h1>Groupes</h1>
     <p>{{ groups().length }} groupes</p>
   </div>
-  <p-button label="Ajouter" icon="pi pi-plus" [disabled]="true" />
+  <p-button label="Ajouter" icon="pi pi-plus" (onClick)="onAdd()" />
 </div>
 
 @if (error()) {
   <p-message severity="error" styleClass="page-error">
     {{ error() }}
-    <p-button label="Réessayer" icon="pi pi-refresh" size="small" [text]="true" (onClick)="loadGroups()" />
+    <p-button label="Réessayer" icon="pi pi-refresh" size="small" [text]="true" (onClick)="loadData()" />
   </p-message>
 }
 
@@ -27,7 +30,7 @@
       <tr>
         <th pSortableColumn="name">Nom <p-sortIcon field="name" /></th>
         <th>Description</th>
-        <th style="width: 9rem">Membres</th>
+        <th style="width: 10rem">Membres</th>
         <th style="width: 8rem; text-align: right">Actions</th>
       </tr>
     </ng-template>
@@ -37,12 +40,15 @@
         <td><strong>{{ group.name }}</strong></td>
         <td class="muted">{{ group.description }}</td>
         <td>
-          <p-tag [value]="group.memberIds.length + ' membre(s)'"
-                 [severity]="group.memberIds.length ? 'info' : 'secondary'" />
+          <p-tag [value]="group.memberIds.length + ' / ' + group.capacity + ' membre(s)'"
+                 [severity]="group.memberIds.length ? 'info' : 'secondary'"
+                 [pTooltip]="memberNames(group)" tooltipPosition="top" />
         </td>
         <td class="actions">
-          <p-button icon="pi pi-pencil" [text]="true" [rounded]="true" severity="info" [disabled]="true" />
-          <p-button icon="pi pi-trash" [text]="true" [rounded]="true" severity="danger" [disabled]="true" />
+          <p-button icon="pi pi-pencil" [text]="true" [rounded]="true" severity="info"
+                    pTooltip="Modifier" (onClick)="onEdit(group)" />
+          <p-button icon="pi pi-trash" [text]="true" [rounded]="true" severity="danger"
+                    pTooltip="Supprimer" (onClick)="onDelete(group)" />
         </td>
       </tr>
     </ng-template>
@@ -52,3 +58,6 @@
     </ng-template>
   </p-table>
 </div>
+
+<app-group-form-dialog [(visible)]="dialogVisible" [group]="selectedGroup()" [users]="users()"
+                       [saving]="saving()" (save)="onSave($event)" />

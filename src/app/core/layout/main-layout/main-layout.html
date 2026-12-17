@@ -9,7 +9,9 @@
   </p-drawer>
 
   <div class="layout__main">
-    <app-navbar [user]="currentUser" [notificationCount]="notificationCount()"(menuToggle)="openMobileMenu()" (logout)="onLogout()" />
+    @if (currentUser(); as user) {
+      <app-navbar [user]="user" [notificationCount]="notificationCount()" (menuToggle)="openMobileMenu()" (logout)="onLogout()" />
+    }
     <main class="layout__content">
       <router-outlet />
     </main>

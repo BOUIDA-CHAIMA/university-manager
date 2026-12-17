@@ -11,6 +11,7 @@ import { UserPayload } from '../../models/user';
 import { UserFormDialog } from '../../components/user-form-dialog/user-form-dialog';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { LogService } from '../../../logs/services/log.service';
 
 @Component({
   selector: 'app-user-list-page',
@@ -24,6 +25,7 @@ export class UserListPage implements OnInit {
   private readonly router = inject(Router);
   private readonly messageService = inject(MessageService);
   private readonly confirmationService = inject(ConfirmationService);
+  private readonly logService = inject(LogService);
   protected readonly dialogVisible = signal(false);
   protected readonly selectedUser = signal<User | null>(null);
   protected readonly saving = signal(false);
@@ -93,6 +95,7 @@ export class UserListPage implements OnInit {
         );
         this.saving.set(false);
         this.dialogVisible.set(false);
+        this.logService.record(`${current ? 'Utilisateur modifié' : 'Utilisateur ajouté'} : ${saved.name}`);
         this.messageService.add({
           severity: 'success',
           summary: current ? 'Utilisateur modifié' : 'Utilisateur ajouté',
@@ -123,6 +126,7 @@ export class UserListPage implements OnInit {
     this.userService.delete(user.id).subscribe({
       next: () => {
         this.users.update(list => list.filter(u => u.id !== user.id));
+        this.logService.record(`Utilisateur supprimé : ${user.name}`);
         this.messageService.add({ severity: 'success', summary: 'Utilisateur supprimé', detail: user.name });
       },
       error: (err: Error) =>

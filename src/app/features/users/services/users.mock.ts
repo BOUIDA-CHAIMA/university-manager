@@ -1,3 +1,4 @@
+// Ancien mock : plus utilisé depuis la connexion à l'API Spring Boot (peut être supprimé).
 import { User } from '../models/user';
 
 export const MOCK_USERS: User[] = [

@@ -1,0 +1,5 @@
+.group-form { display: flex; flex-direction: column; gap: 0.5rem; }
+.group-form label { font-weight: 600; margin-top: 0.5rem; }
+.group-form input,
+.group-form textarea { width: 100%; }
+:host ::ng-deep .w-full { width: 100%; }
